@@ -403,7 +403,7 @@ python tests/test_end_to_end.py
 
 - **Parsing and eligibility.** Scanned PDFs need text extraction elsewhere. Date gaps can inflate estimated experience, and the fixed patterns can miss credentials. Check the parsed profile and the employer's requirements before relying on an eligibility label.
 - **Skill coverage.** The graph only awards transfer credit along known paths. A skill outside the ontology can still contribute to keyword and semantic search.
-- **Data and evaluation.** Results reflect the local snapshot. The test fixtures check behavior on small inputs, leaving ranking quality, browser interaction and full-dataset throughput unmeasured.
+- **Data and evaluation.** Results reflect the bundled snapshot plus any ingested Adzuna postings. The Adzuna API returns truncated job descriptions, so most live postings carry few or no ontology skills (only 4 of 50 in a verified import) and rank through keyword and semantic search rather than the skill graph. The bundled seed only loads into an empty store, so import live jobs after the first API start. The test fixtures check behavior on small inputs, leaving ranking quality, browser interaction and full-dataset throughput unmeasured.
 
 ## Troubleshooting
 
