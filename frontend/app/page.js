@@ -11,6 +11,37 @@ const WORK_AUTH_OPTIONS = [
   "India Work Authorization",
 ];
 
+const ADZUNA_COUNTRIES = [
+  ["in", "India"],
+  ["us", "United States"],
+  ["gb", "United Kingdom"],
+  ["de", "Germany"],
+  ["fr", "France"],
+  ["ca", "Canada"],
+  ["au", "Australia"],
+  ["nl", "Netherlands"],
+  ["sg", "Singapore"],
+  ["es", "Spain"],
+  ["it", "Italy"],
+  ["ch", "Switzerland"],
+  ["at", "Austria"],
+  ["be", "Belgium"],
+  ["br", "Brazil"],
+  ["mx", "Mexico"],
+  ["nz", "New Zealand"],
+  ["pl", "Poland"],
+  ["za", "South Africa"],
+];
+
+function safeHttpUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 const SAMPLE_RESUMES = {
   synonym_swe: `Priya Nair
 Senior Distributed Systems Engineer | Seattle, WA | US Citizen / Green Card
@@ -81,6 +112,7 @@ export default function HomePage() {
   const [topK, setTopK] = useState(12);
   const [domainFilter, setDomainFilter] = useState("all");
   const [includeIneligible, setIncludeIneligible] = useState(true);
+  const [liveJobs, setLiveJobs] = useState(false);
   const [weights, setWeights] = useState({
     w_e: 0.1,
     w_s: 0.35,
@@ -101,6 +133,14 @@ export default function HomePage() {
   const [skillToAdd, setSkillToAdd] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+
+  const [liveWhat, setLiveWhat] = useState("");
+  const [liveWhere, setLiveWhere] = useState("");
+  const [liveCountry, setLiveCountry] = useState("in");
+  const [liveResultsPerPage, setLiveResultsPerPage] = useState(20);
+  const [liveResult, setLiveResult] = useState(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState("");
 
   const skillNames = useMemo(() => {
     const map = {};
@@ -183,6 +223,7 @@ export default function HomePage() {
       fd.append("file", selectedFile);
       fd.append("top_k", String(topK));
       fd.append("include_ineligible", String(includeIneligible));
+      fd.append("live_jobs", String(liveJobs));
       fd.append("domain_filter", domainFilter);
       Object.entries(weights).forEach(([k, v]) => fd.append(k, String(v)));
 
@@ -220,6 +261,7 @@ export default function HomePage() {
           raw_text: txt,
           top_k: Number(topK),
           include_ineligible: includeIneligible,
+          live_jobs: liveJobs,
           domain_filter: domainFilter,
           ...weights,
         }),
@@ -245,8 +287,14 @@ export default function HomePage() {
     setError("");
     setStatusMessage(`Loading stored profile ${cid} and re-running matching...`);
     try {
+      const params = new URLSearchParams({
+        top_k: String(topK),
+        include_ineligible: String(includeIneligible),
+        domain_filter: domainFilter,
+        live_jobs: String(liveJobs),
+      });
       const res = await fetch(
-        `${API_BASE}/recommend/candidate/${cid}?top_k=${topK}&include_ineligible=${includeIneligible}&domain_filter=${domainFilter}`
+        `${API_BASE}/recommend/candidate/${encodeURIComponent(cid)}?${params.toString()}`
       );
       if (!res.ok) throw new Error(await res.text());
       setResult(await res.json());
@@ -305,6 +353,7 @@ export default function HomePage() {
           canonical_skill_ids: profileDraft.canonical_skill_ids,
           top_k: Number(topK),
           include_ineligible: includeIneligible,
+          live_jobs: liveJobs,
           domain_filter: domainFilter,
           ...weights,
         }),
@@ -336,6 +385,33 @@ export default function HomePage() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  }
+
+  async function handleLiveSearch() {
+    const what = liveWhat.trim();
+    if (!what) return;
+    setLiveLoading(true);
+    setLiveError("");
+    setLiveResult(null);
+    try {
+      const params = new URLSearchParams({
+        what,
+        country: liveCountry,
+        results_per_page: String(liveResultsPerPage),
+      });
+      const where = liveWhere.trim();
+      if (where) params.set("where", where);
+      const res = await fetch(`${API_BASE}/jobs/live?${params.toString()}`);
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.detail || `HTTP ${res.status}`);
+      }
+      setLiveResult(await res.json());
+    } catch (e) {
+      setLiveError(e.message);
+    } finally {
+      setLiveLoading(false);
+    }
   }
 
   const counts = stats?.counts || {};
@@ -419,6 +495,9 @@ export default function HomePage() {
         </button>
         <button className={`tab-btn ${tab === "graph" ? "active" : ""}`} onClick={() => setTab("graph")}>
           3. Skill Knowledge Graph
+        </button>
+        <button className={`tab-btn ${tab === "live" ? "active" : ""}`} onClick={() => setTab("live")}>
+          4. Live Jobs (Adzuna API)
         </button>
       </div>
 
@@ -521,6 +600,15 @@ export default function HomePage() {
                   onChange={(e) => setIncludeIneligible(e.target.checked)}
                 />
                 Show ineligible jobs (explicitly labeled E = 0, ranked below eligible)
+              </label>
+
+              <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "12px 0", fontSize: "0.86rem" }}>
+                <input
+                  type="checkbox"
+                  checked={liveJobs}
+                  onChange={(e) => setLiveJobs(e.target.checked)}
+                />
+                Include live Adzuna jobs (sends your job title or skills and location to Adzuna)
               </label>
 
               <div style={{ marginTop: 10 }}>
@@ -806,6 +894,20 @@ export default function HomePage() {
                         </div>
                       </div>
                       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                        {m.source === "adzuna_live" &&
+                          (safeHttpUrl(m.source_url) ? (
+                            <a
+                              href={safeHttpUrl(m.source_url)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="badge badge-info"
+                              style={{ textDecoration: "none" }}
+                            >
+                              LIVE • Apply
+                            </a>
+                          ) : (
+                            <span className="badge badge-info">LIVE</span>
+                          ))}
                         <span className={`badge ${elig ? "badge-ok" : "badge-bad"}`}>
                           {elig ? "ELIGIBLE (E=1)" : "INELIGIBLE (E=0)"}
                         </span>
@@ -1006,6 +1108,129 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+          )}
+        </div>
+      )}
+
+      {tab === "live" && (
+        <div className="panel">
+          <div className="job-top">
+            <div>
+              <h3 style={{ margin: "0 0 4px" }}>Live Job Search (Adzuna)</h3>
+              <p className="subtitle" style={{ margin: 0 }}>
+                Optional external search proxied through the local backend. Results are fetched live and
+                are not stored; nothing is added to the 3 local DBs.
+              </p>
+            </div>
+            <span className="badge badge-warn">external API • not persisted</span>
+          </div>
+
+          <div className="controls-grid" style={{ marginTop: 14 }}>
+            <div className="control-item">
+              <label htmlFor="live-what">Keywords</label>
+              <input
+                id="live-what"
+                type="text"
+                value={liveWhat}
+                placeholder='e.g. "software engineer"'
+                onChange={(e) => setLiveWhat(e.target.value)}
+              />
+            </div>
+            <div className="control-item">
+              <label htmlFor="live-where">Location (optional)</label>
+              <input
+                id="live-where"
+                type="text"
+                value={liveWhere}
+                placeholder="e.g. bengaluru"
+                onChange={(e) => setLiveWhere(e.target.value)}
+              />
+            </div>
+            <div className="control-item">
+              <label htmlFor="live-country">Country</label>
+              <select
+                id="live-country"
+                value={liveCountry}
+                onChange={(e) => setLiveCountry(e.target.value)}
+              >
+                {ADZUNA_COUNTRIES.map(([code, name]) => (
+                  <option key={code} value={code}>
+                    {name} ({code})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="control-item">
+              <label htmlFor="live-rpp">Results per page</label>
+              <select
+                id="live-rpp"
+                value={liveResultsPerPage}
+                onChange={(e) => setLiveResultsPerPage(Number(e.target.value))}
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="btn-row">
+            <button
+              className="btn btn-primary"
+              onClick={handleLiveSearch}
+              disabled={!liveWhat.trim() || liveLoading}
+            >
+              {liveLoading ? "Searching Adzuna..." : "Search Live Jobs"}
+            </button>
+          </div>
+
+          {liveLoading && (
+            <div className="status-box" role="status" aria-live="polite">
+              <span className="spinner" aria-hidden="true" />
+              <span>Querying the Adzuna Jobs API through the local proxy...</span>
+            </div>
+          )}
+
+          {liveError && (
+            <div className="error-box" role="alert">
+              <span>Live search failed: {liveError}</span>
+            </div>
+          )}
+
+          {liveResult && (
+            <>
+              <div className="results-heading">
+                <h3 style={{ margin: 0 }}>Live Results ({liveResult.jobs.length})</h3>
+                <span className="badge badge-info">
+                  Adzuna reports {(liveResult.count || 0).toLocaleString()} total postings for this search
+                </span>
+              </div>
+              {liveResult.jobs.length === 0 && (
+                <p className="subtitle">No postings matched. Try broader keywords or another country.</p>
+              )}
+              {liveResult.jobs.map((j, i) => (
+                <div className="job-card" key={i}>
+                  <div className="job-top">
+                    <div>
+                      <div style={{ fontSize: "1.02rem", fontWeight: 700 }}>{j.title}</div>
+                      <div style={{ fontSize: "0.84rem", color: "#475569" }}>
+                        {j.company || "Unknown company"} • {j.location || "Location not specified"}
+                      </div>
+                    </div>
+                    {j.salary_min != null && j.salary_max != null && (
+                      <span className="badge badge-ok">
+                        Salary: {j.salary_min.toLocaleString()} – {j.salary_max.toLocaleString()}
+                      </span>
+                    )}
+                  </div>
+                  {safeHttpUrl(j.url) && (
+                    <a className="live-job-link" href={safeHttpUrl(j.url)} target="_blank" rel="noopener noreferrer">
+                      View posting on Adzuna →
+                    </a>
+                  )}
+                </div>
+                ))}
+            </>
           )}
         </div>
       )}

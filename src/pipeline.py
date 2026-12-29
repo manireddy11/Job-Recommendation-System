@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
+import requests
 
 from src.config import Settings, settings
 from src.manual_parser import ManualRecruitmentParser, extract_text_from_file
@@ -23,6 +24,7 @@ from src.scoring import ColdStartCompatibilityScorer
 from src.storage_3db import SymmetricThreeDBStore
 from src.taxonomy_graph import SkillKnowledgeGraph
 from src.tokenizer import tokenize
+from src.live_adzuna import fetch_live_jobs_for_resume
 
 
 def _rrf_fuse(channel_maps: List[Dict[str, float]], k_rrf: int = 60) -> Dict[str, float]:
@@ -79,6 +81,7 @@ class ColdStartPlatformPipeline:
         include_ineligible: bool = True,
         domain_filter: Optional[str] = None,
         weight_overrides: Optional[Dict[str, float]] = None,
+        live_jobs: bool = False,
     ) -> UploadRecommendResponse:
         raw_text = extract_text_from_file(filename, content_bytes)
         return self.recommend_from_raw_text(
@@ -87,6 +90,7 @@ class ColdStartPlatformPipeline:
             include_ineligible=include_ineligible,
             domain_filter=domain_filter,
             weight_overrides=weight_overrides,
+            live_jobs = live_jobs,
         )
 
     def recommend_from_raw_text(
@@ -97,6 +101,7 @@ class ColdStartPlatformPipeline:
         include_ineligible: bool = True,
         domain_filter: Optional[str] = None,
         weight_overrides: Optional[Dict[str, float]] = None,
+        live_jobs: bool = False,
     ) -> UploadRecommendResponse:
         t0 = time.perf_counter()
 
@@ -123,6 +128,7 @@ class ColdStartPlatformPipeline:
             include_ineligible=include_ineligible,
             domain_filter=domain_filter,
             weight_overrides=weight_overrides,
+            live_jobs = live_jobs,
         )
 
     def recommend_for_existing_candidate(
@@ -132,6 +138,7 @@ class ColdStartPlatformPipeline:
         include_ineligible: bool = True,
         domain_filter: Optional[str] = None,
         weight_overrides: Optional[Dict[str, float]] = None,
+        live_jobs: bool = False,
     ) -> UploadRecommendResponse:
         t0 = time.perf_counter()
         resume_dict = self.store.get_resume(candidate_id)
@@ -156,6 +163,7 @@ class ColdStartPlatformPipeline:
             include_ineligible=include_ineligible,
             domain_filter=domain_filter,
             weight_overrides=weight_overrides,
+            live_jobs = live_jobs,
         )
 
     def recommend_with_profile_edits(
@@ -166,6 +174,7 @@ class ColdStartPlatformPipeline:
         include_ineligible: bool = True,
         domain_filter: Optional[str] = None,
         weight_overrides: Optional[Dict[str, float]] = None,
+        live_jobs: bool = False,
     ) -> UploadRecommendResponse:
         """Apply user-confirmed profile corrections, re-persist to all 3 DBs, and re-run matching.
 
@@ -265,6 +274,7 @@ class ColdStartPlatformPipeline:
             domain_filter=domain_filter,
             weight_overrides=weight_overrides,
             profile_warnings=warnings,
+            live_jobs = live_jobs,
         )
 
     def _run_3channel_match(
@@ -281,6 +291,7 @@ class ColdStartPlatformPipeline:
         domain_filter: Optional[str],
         weight_overrides: Optional[Dict[str, float]],
         profile_warnings: Optional[List[str]] = None,
+        live_jobs: bool = False,
     ) -> UploadRecommendResponse:
         k_ch = max(self.cfg.channel_top_k, top_k * 5)
 
@@ -370,7 +381,75 @@ class ColdStartPlatformPipeline:
             reverse=True,
         )
         rerank_ms = (time.perf_counter() - t_rr0) * 1000.0
+        live_ms = 0.0
+        live_warning = ""
+        live_list: List[Dict[str, Any]] = []
+        if live_jobs:
+            t_lv0 = time.perf_counter()
+            try:
+                live_list = fetch_live_jobs_for_resume(resume_dict, self.skill_graph, self.parser)
+            except RuntimeError as exc:
+                live_warning = f"Live Adzuna jobs unavailable: {exc}"
+            except (requests.RequestException, ValueError):
+                live_warning = "Live Adzuna jobs unavailable: API unreachable or returned an error"
+            live_ms = (time.perf_counter() - t_lv0) * 1000.0
+
+        stored_ids = {m.job_id for m in matches}
+        for job in live_list:
+            if job["job_id"] in stored_ids:
+                continue
+            if domain_filter and domain_filter != "all" and job["domain"] != domain_filter:
+                continue
+            job_vec = self.store.embedder.encode([self.store._job_embed_text(job)])[0]
+            dense = max(0.0, float(np.dot(job_vec, resume_vec)))
+            scored = self.scorer.score_job_for_resume(
+                job=job,
+                resume=resume_dict,
+                retrieval_raw={"bm25_score": 0.0, "dense_score": dense, "graph_score": 0.0, "rrf_score": 0.0},
+                resume_evidence_map=ev_map,
+                weight_overrides=weight_overrides,
+            )
+            m = MatchResult(
+                job_id=job["job_id"],
+                job_title=job["title"],
+                company=job.get("company", ""),
+                location=job.get("location", ""),
+                remote_policy=job.get("remote_policy", "Hybrid"),
+                domain=job.get("domain", "general"),
+                seniority_label=job.get("seniority_label", ""),
+                scores=scored["scores"],
+                retrieval=scored["retrieval"],
+                eligibility_details=scored["eligibility"],
+                matched_core_skills=scored["matched_core_skills"],
+                missing_core_skills=scored["missing_core_skills"],
+                matched_preferred_skills=scored["matched_preferred_skills"],
+                transferable_matches=scored["transferable_matches"],
+                evidence=scored["evidence"],
+                confidence=scored["confidence"],
+                source="adzuna_live",
+                source_url=job.get("url"),
+            )
+            summary, bullets = self.parser.build_grounded_explanation(m)
+            m.explanation_summary = summary
+            m.detailed_explanation = bullets
+            matches.append(m)
+
+        if not include_ineligible:
+            matches = [m for m in matches if m.scores.eligibility == 1.0]
+
+        matches.sort(
+            key=lambda m: (
+                1 if m.scores.eligibility == 1.0 else 0,
+                m.scores.final_rank_score,
+                m.scores.transferable_fit,
+            ),
+            reverse=True,
+        )
         total_ms = (time.perf_counter() - t0) * 1000.0
+
+        warnings = list(profile_warnings or [])
+        if live_warning:
+            warnings.append(live_warning)
 
         counts = self.store.get_counts()
         return UploadRecommendResponse(
@@ -383,12 +462,13 @@ class ColdStartPlatformPipeline:
                 faiss_ms=round(faiss_ms, 2),
                 graph_sql_ms=round(graph_sql_ms, 2),
                 rerank_ms=round(rerank_ms, 2),
+                live_ms=round(live_ms, 2),
                 total_ms=round(total_ms, 2),
             ),
             recalled_pool_size=len(hydrated_jobs),
-            total_jobs_searched=counts["jobs_structured"],
+            total_jobs_searched=counts["jobs_structured"] + len(live_list),
             matches=matches[:top_k],
-            profile_warnings=profile_warnings or [],
+            profile_warnings=warnings,
         )
 
     def get_system_stats(self) -> Dict[str, Any]:

@@ -420,7 +420,7 @@ python tests/test_end_to_end.py
 ## Repository structure
 
 ```text
-api/main.py                  FastAPI routes and pipeline initialization
+api/main.py                  FastAPI and Adzuna API routes and pipeline initialization
 frontend/app/                Next.js page, layout and styles
 data/                        Seed jobs, ontology, resume examples and samples
 scripts/
@@ -429,6 +429,7 @@ scripts/
   make_sample_resumes.py     Generates the bundled PDF and DOCX
 src/
   config.py                  Paths, model, retrieval and scoring defaults
+  live_adzuna.py             To fetch  TTL-cache, and normalize raw Adzuna results into the exact job dict the scorer expects.
   manual_parser.py           Document parsing and explanation text
   pipeline.py                Profile updates, retrieval, fusion and ordering
   rules_engine.py            Eligibility checks and location warnings

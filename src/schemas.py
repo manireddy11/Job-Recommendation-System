@@ -144,6 +144,8 @@ class MatchResult(BaseModel):
     explanation_summary: str = ""
     detailed_explanation: List[str] = Field(default_factory=list)
     confidence: float = 0.85
+    source: str = 'stored'
+    source_url: Optional[str] = None
 
 
 class LatencyTelemetry(BaseModel):
@@ -153,6 +155,7 @@ class LatencyTelemetry(BaseModel):
     faiss_ms: float = 0.0
     graph_sql_ms: float = 0.0
     rerank_ms: float = 0.0
+    live_ms: float = 0.0
     total_ms: float = 0.0
 
 
@@ -183,6 +186,7 @@ class ProfileEditRequest(BaseModel):
     top_k: int = 15
     include_ineligible: bool = True
     domain_filter: Optional[str] = None
+    live_jobs: bool = False
     w_e: Optional[float] = None
     w_s: Optional[float] = None
     w_x: Optional[float] = None
@@ -196,6 +200,7 @@ class RawTextResumeRequest(BaseModel):
     top_k: int = 15
     include_ineligible: bool = True
     domain_filter: Optional[str] = None
+    live_jobs: bool = False
     w_e: Optional[float] = None
     w_s: Optional[float] = None
     w_x: Optional[float] = None

@@ -191,6 +191,16 @@ textarea {
   width: 100%;
 }
 
+.control-item input[type="text"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.88rem;
+  background: #fff;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -549,4 +559,12 @@ th {
   font-size: 0.76rem;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.live-job-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--primary);
 }

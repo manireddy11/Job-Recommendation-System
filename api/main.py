@@ -61,6 +61,7 @@ async def recommend_from_upload(
     top_k: int = Form(default=15),
     include_ineligible: bool = Form(default=True),
     domain_filter: Optional[str] = Form(default=None),
+    live_jobs: bool = Form(default=False),
     w_e: Optional[float] = Form(default=None),
     w_s: Optional[float] = Form(default=None),
     w_x: Optional[float] = Form(default=None),
@@ -84,6 +85,7 @@ async def recommend_from_upload(
             include_ineligible=include_ineligible,
             domain_filter=domain_filter if domain_filter and domain_filter != "all" else None,
             weight_overrides=overrides or None,
+            live_jobs=live_jobs,
         )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Failed to process uploaded resume: {exc}")
@@ -113,6 +115,7 @@ def recommend_from_text(req: RawTextResumeRequest) -> Dict[str, Any]:
         include_ineligible=req.include_ineligible,
         domain_filter=req.domain_filter if req.domain_filter and req.domain_filter != "all" else None,
         weight_overrides=overrides or None,
+        live_jobs=req.live_jobs,
     )
     return to_dict(res)
 
@@ -151,6 +154,7 @@ def recommend_from_confirmed_profile(req: ProfileEditRequest) -> Dict[str, Any]:
             include_ineligible=req.include_ineligible,
             domain_filter=req.domain_filter if req.domain_filter and req.domain_filter != "all" else None,
             weight_overrides=overrides or None,
+            live_jobs=req.live_jobs,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
@@ -165,6 +169,7 @@ def recommend_existing_candidate(
     top_k: int = Query(default=15, ge=1, le=100),
     include_ineligible: bool = Query(default=True),
     domain_filter: Optional[str] = Query(default=None),
+    live_jobs: bool = Query(default=False),
 ) -> Dict[str, Any]:
     try:
         res = get_pipeline().recommend_for_existing_candidate(
@@ -172,6 +177,7 @@ def recommend_existing_candidate(
             top_k=top_k,
             include_ineligible=include_ineligible,
             domain_filter=domain_filter if domain_filter and domain_filter != "all" else None,
+            live_jobs = live_jobs,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
