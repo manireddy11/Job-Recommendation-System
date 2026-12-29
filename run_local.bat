@@ -9,7 +9,7 @@ if exist ".venv\Scripts\python.exe" (
 )
 
 echo Starting FastAPI backend on http://127.0.0.1:8000 ...
-start "Recruitment-FastAPI" cmd /k "%PY% -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000"
+start "Recruitment-FastAPI" cmd /k "%PY% -m uvicorn api.main:app --host 127.0.0.1 --port 8000"
 
 timeout /t 3 /nobreak >nul
 
