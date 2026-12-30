@@ -93,7 +93,7 @@ bash run_local.sh
 ### Check the first run
 
 1. Open [backend statistics](http://127.0.0.1:8000/stats). The first request that needs the pipeline loads the embedding model, creates local storage, and seeds empty tables. Allow time for the initial indexing.
-2. On a fresh setup, check for 150 jobs in each of the three representations and 114 ontology skills. The expected backends include `sentence_transformers:sentence-transformers/all-MiniLM-L6-v2`, `faiss:IndexFlatIP` and `networkx`.
+2. On a fresh setup, check for 150 jobs in each of the three representations and 130 ontology skills. The expected backends include `sentence_transformers:sentence-transformers/all-MiniLM-L6-v2`, `faiss:IndexFlatIP` and `networkx`.
 3. Open the [web app](http://127.0.0.1:3000) or explore the [interactive API docs](http://127.0.0.1:8000/docs).
 
 The model loader checks the local cache first, then attempts to download [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) from Hugging Face. With dependencies and weights cached, matching can run offline. Check [fallback behavior](#troubleshooting) if the model cannot load.
@@ -310,7 +310,7 @@ To return to the sample data, stop the services and use a fresh artifacts direct
 | Source | Role |
 | --- | --- |
 | [jobs.jsonl](data/jobs.jsonl) | 150 jobs, 30 each in software engineering, healthcare, finance, AI/ML and sales. Loaded when the jobs table is empty. |
-| [skill_ontology.json](data/skill_ontology.json) | 114 canonical skills and 228 directed transfer links. Loaded when the ontology table is empty. |
+| [skill_ontology.json](data/skill_ontology.json) | 130 canonical skills and 279 directed transfer links. Loaded when the ontology table is empty. |
 | [resumes.jsonl](data/resumes.jsonl) | 500 example records. The API starts with no stored resumes on a fresh setup. |
 | [samples](data/samples/) | PDF and DOCX examples produced by the [sample generator](scripts/make_sample_resumes.py) |
 

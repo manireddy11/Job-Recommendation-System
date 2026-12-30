@@ -58,6 +58,10 @@
       {
         "target_id": "SWE_LINUX",
         "weight": 0.6
+      },
+      {
+        "target_id": "SWE_DOCKER",
+        "weight": 0.9
       }
     ]
   },
@@ -69,7 +73,8 @@
       "Kafka streaming",
       "event-driven messaging",
       "Confluent Kafka",
-      "distributed log queues"
+      "distributed log queues",
+      "Kafka"
     ],
     "transferable_to": [
       {
@@ -100,6 +105,10 @@
       {
         "target_id": "SWE_GRAPHQL",
         "weight": 0.45
+      },
+      {
+        "target_id": "ML_SQL",
+        "weight": 0.9
       }
     ]
   },
@@ -120,6 +129,10 @@
       {
         "target_id": "SWE_GO",
         "weight": 0.55
+      },
+      {
+        "target_id": "SWE_REST",
+        "weight": 0.75
       }
     ]
   },
@@ -150,7 +163,8 @@
     "synonyms": [
       "Amazon Web Services",
       "AWS architecture",
-      "EC2/ECS/Lambda infrastructure"
+      "EC2/ECS/Lambda infrastructure",
+      "AWS"
     ],
     "transferable_to": [
       {
@@ -160,6 +174,14 @@
       {
         "target_id": "SWE_K8S",
         "weight": 0.62
+      },
+      {
+        "target_id": "SWE_AZURE",
+        "weight": 0.65
+      },
+      {
+        "target_id": "SWE_GCLOUD",
+        "weight": 0.65
       }
     ]
   },
@@ -180,6 +202,10 @@
       {
         "target_id": "SWE_REACT",
         "weight": 0.72
+      },
+      {
+        "target_id": "SWE_JS",
+        "weight": 0.95
       }
     ]
   },
@@ -190,7 +216,8 @@
     "synonyms": [
       "React.js",
       "React Hooks & Suspense",
-      "modern SPA development"
+      "modern SPA development",
+      "ReactJS"
     ],
     "transferable_to": [
       {
@@ -240,6 +267,10 @@
       {
         "target_id": "SWE_TS",
         "weight": 0.55
+      },
+      {
+        "target_id": "SWE_REST",
+        "weight": 0.75
       }
     ]
   },
@@ -310,7 +341,8 @@
     "synonyms": [
       "Express/Fastify backend",
       "JavaScript server runtime",
-      "Node APIs"
+      "Node APIs",
+      "NodeJS"
     ],
     "transferable_to": [
       {
@@ -320,6 +352,10 @@
       {
         "target_id": "SWE_GO",
         "weight": 0.58
+      },
+      {
+        "target_id": "SWE_JS",
+        "weight": 0.9
       }
     ]
   },
@@ -470,7 +506,9 @@
     "synonyms": [
       "Grafana/Prometheus",
       "OpenTelemetry tracing",
-      "SLI/SLO monitoring"
+      "SLI/SLO monitoring",
+      "Prometheus",
+      "Grafana"
     ],
     "transferable_to": [
       {
@@ -510,7 +548,8 @@
     "synonyms": [
       "GitHub Actions",
       "GitLab CI pipelines",
-      "ArgoCD GitOps"
+      "ArgoCD GitOps",
+      "CI/CD"
     ],
     "transferable_to": [
       {
@@ -780,6 +819,10 @@
       {
         "target_id": "HC_BIOSTAT",
         "weight": 0.68
+      },
+      {
+        "target_id": "ML_SQL",
+        "weight": 0.85
       }
     ]
   },
@@ -980,6 +1023,10 @@
       {
         "target_id": "HC_EDC",
         "weight": 0.66
+      },
+      {
+        "target_id": "ML_STATS",
+        "weight": 0.85
       }
     ]
   },
@@ -1280,6 +1327,10 @@
       {
         "target_id": "FIN_SQL_FIN",
         "weight": 0.72
+      },
+      {
+        "target_id": "SWE_PYTHON",
+        "weight": 0.8
       }
     ]
   },
@@ -1419,6 +1470,10 @@
       {
         "target_id": "FIN_SAAS_ECON",
         "weight": 0.68
+      },
+      {
+        "target_id": "ML_SQL",
+        "weight": 0.85
       }
     ]
   },
@@ -1439,6 +1494,14 @@
       {
         "target_id": "ML_CV",
         "weight": 0.78
+      },
+      {
+        "target_id": "ML_TF",
+        "weight": 0.8
+      },
+      {
+        "target_id": "SWE_PYTHON",
+        "weight": 0.85
       }
     ]
   },
@@ -1449,7 +1512,10 @@
     "synonyms": [
       "Hugging Face Transformers",
       "LLM fine-tuning",
-      "LoRA/PEFT adaptation"
+      "LoRA/PEFT adaptation",
+      "LLM",
+      "LLMs",
+      "large language models"
     ],
     "transferable_to": [
       {
@@ -1509,7 +1575,9 @@
     "synonyms": [
       "dense-sparse search",
       "ColBERT/BGE embeddings",
-      "semantic reranking"
+      "semantic reranking",
+      "RAG",
+      "retrieval-augmented generation"
     ],
     "transferable_to": [
       {
@@ -1589,7 +1657,9 @@
     "synonyms": [
       "object detection / segmentation",
       "ViT vision backbones",
-      "OpenCV image pipelines"
+      "OpenCV image pipelines",
+      "computer vision",
+      "OpenCV"
     ],
     "transferable_to": [
       {
@@ -1689,7 +1759,8 @@
     "synonyms": [
       "Airflow/Kubeflow DAGs",
       "Kubernetes ML orchestration",
-      "automated retraining"
+      "automated retraining",
+      "Kubeflow"
     ],
     "transferable_to": [
       {
@@ -1699,6 +1770,10 @@
       {
         "target_id": "ML_FEAST",
         "weight": 0.74
+      },
+      {
+        "target_id": "ML_AIRFLOW",
+        "weight": 0.7
       }
     ]
   },
@@ -1709,7 +1784,8 @@
     "synonyms": [
       "experiment tracking",
       "model lineage & governance",
-      "Weights & Biases / MLflow"
+      "Weights & Biases / MLflow",
+      "MLflow"
     ],
     "transferable_to": [
       {
@@ -1769,7 +1845,10 @@
     "synonyms": [
       "large-scale ETL",
       "distributed feature pipelines",
-      "Databricks Spark"
+      "Databricks Spark",
+      "Spark",
+      "PySpark",
+      "Apache Spark"
     ],
     "transferable_to": [
       {
@@ -1829,7 +1908,9 @@
     "synonyms": [
       "gradient boosted trees",
       "tabular ML modeling",
-      "SHAP explainability"
+      "SHAP explainability",
+      "XGBoost",
+      "LightGBM"
     ],
     "transferable_to": [
       {
@@ -1839,6 +1920,10 @@
       {
         "target_id": "ML_FE",
         "weight": 0.82
+      },
+      {
+        "target_id": "ML_SKLEARN",
+        "weight": 0.75
       }
     ]
   },
@@ -1849,7 +1934,10 @@
     "synonyms": [
       "causal inference",
       "online interleaving",
-      "power analysis"
+      "power analysis",
+      "A/B testing",
+      "A/B tests",
+      "A/B test"
     ],
     "transferable_to": [
       {
@@ -1859,6 +1947,10 @@
       {
         "target_id": "ML_LTR",
         "weight": 0.7
+      },
+      {
+        "target_id": "ML_STATS",
+        "weight": 0.75
       }
     ]
   },
@@ -1869,7 +1961,8 @@
     "synonyms": [
       "behavioral feature design",
       "graph/temporal features",
-      "Snowflake/BigQuery SQL"
+      "Snowflake/BigQuery SQL",
+      "feature engineering"
     ],
     "transferable_to": [
       {
@@ -1879,6 +1972,10 @@
       {
         "target_id": "ML_FEAST",
         "weight": 0.78
+      },
+      {
+        "target_id": "ML_SQL",
+        "weight": 0.8
       }
     ]
   },
@@ -2278,6 +2375,329 @@
       {
         "target_id": "SLS_COSELL",
         "weight": 0.78
+      }
+    ]
+  },
+  "SWE_PYTHON": {
+    "canonical_id": "SWE_PYTHON",
+    "canonical_name": "Python",
+    "domain": "software_engineering",
+    "synonyms": [
+      "Python 3",
+      "Python programming",
+      "Python development"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "ML_PANDAS",
+        "weight": 0.55
+      },
+      {
+        "target_id": "ML_SKLEARN",
+        "weight": 0.45
+      },
+      {
+        "target_id": "ML_PYTORCH",
+        "weight": 0.4
+      }
+    ]
+  },
+  "SWE_JAVA": {
+    "canonical_id": "SWE_JAVA",
+    "canonical_name": "Java",
+    "domain": "software_engineering",
+    "synonyms": [
+      "Core Java",
+      "Java EE",
+      "J2EE"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_SPRING",
+        "weight": 0.6
+      },
+      {
+        "target_id": "SWE_DOTNET",
+        "weight": 0.55
+      }
+    ]
+  },
+  "SWE_SPRING": {
+    "canonical_id": "SWE_SPRING",
+    "canonical_name": "Spring Boot",
+    "domain": "software_engineering",
+    "synonyms": [
+      "Spring Framework",
+      "Spring MVC",
+      "Java Spring"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_JAVA",
+        "weight": 0.9
+      },
+      {
+        "target_id": "SWE_REST",
+        "weight": 0.75
+      }
+    ]
+  },
+  "SWE_JS": {
+    "canonical_id": "SWE_JS",
+    "canonical_name": "JavaScript",
+    "domain": "software_engineering",
+    "synonyms": [
+      "ES6",
+      "modern JavaScript"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_TS",
+        "weight": 0.75
+      },
+      {
+        "target_id": "SWE_NODE",
+        "weight": 0.6
+      }
+    ]
+  },
+  "SWE_DOTNET": {
+    "canonical_id": "SWE_DOTNET",
+    "canonical_name": "C# / .NET",
+    "domain": "software_engineering",
+    "synonyms": [
+      ".NET",
+      ".NET Core",
+      "ASP.NET"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_JAVA",
+        "weight": 0.55
+      },
+      {
+        "target_id": "SWE_REST",
+        "weight": 0.65
+      }
+    ]
+  },
+  "SWE_REST": {
+    "canonical_id": "SWE_REST",
+    "canonical_name": "REST APIs & Microservices",
+    "domain": "software_engineering",
+    "synonyms": [
+      "REST API",
+      "REST APIs",
+      "RESTful",
+      "RESTful APIs",
+      "microservices",
+      "microservices architecture"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_GRAPHQL",
+        "weight": 0.6
+      },
+      {
+        "target_id": "SWE_GRPC",
+        "weight": 0.55
+      }
+    ]
+  },
+  "SWE_DOCKER": {
+    "canonical_id": "SWE_DOCKER",
+    "canonical_name": "Docker",
+    "domain": "software_engineering",
+    "synonyms": [
+      "Docker containers",
+      "Docker Compose",
+      "containerization"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_K8S",
+        "weight": 0.5
+      },
+      {
+        "target_id": "SWE_CICD",
+        "weight": 0.45
+      }
+    ]
+  },
+  "SWE_AZURE": {
+    "canonical_id": "SWE_AZURE",
+    "canonical_name": "Microsoft Azure",
+    "domain": "software_engineering",
+    "synonyms": [
+      "Azure",
+      "Azure Cloud"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_AWS",
+        "weight": 0.65
+      },
+      {
+        "target_id": "SWE_GCLOUD",
+        "weight": 0.65
+      }
+    ]
+  },
+  "SWE_GCLOUD": {
+    "canonical_id": "SWE_GCLOUD",
+    "canonical_name": "Google Cloud Platform",
+    "domain": "software_engineering",
+    "synonyms": [
+      "Google Cloud"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_AWS",
+        "weight": 0.65
+      },
+      {
+        "target_id": "SWE_AZURE",
+        "weight": 0.65
+      }
+    ]
+  },
+  "ML_SQL": {
+    "canonical_id": "ML_SQL",
+    "canonical_name": "SQL",
+    "domain": "ai_ml",
+    "synonyms": [
+      "SQL queries",
+      "advanced SQL",
+      "BigQuery",
+      "Snowflake"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "ML_FE",
+        "weight": 0.5
+      },
+      {
+        "target_id": "SWE_POSTGRES",
+        "weight": 0.6
+      }
+    ]
+  },
+  "ML_STATS": {
+    "canonical_id": "ML_STATS",
+    "canonical_name": "Statistics & Statistical Modeling",
+    "domain": "ai_ml",
+    "synonyms": [
+      "statistics",
+      "statistical analysis",
+      "statistical modeling",
+      "statistical modelling",
+      "statistical methods",
+      "hypothesis testing"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "ML_ABTEST",
+        "weight": 0.6
+      },
+      {
+        "target_id": "HC_BIOSTAT",
+        "weight": 0.5
+      }
+    ]
+  },
+  "ML_TF": {
+    "canonical_id": "ML_TF",
+    "canonical_name": "TensorFlow",
+    "domain": "ai_ml",
+    "synonyms": [
+      "Keras"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "ML_PYTORCH",
+        "weight": 0.8
+      },
+      {
+        "target_id": "SWE_PYTHON",
+        "weight": 0.85
+      }
+    ]
+  },
+  "ML_SKLEARN": {
+    "canonical_id": "ML_SKLEARN",
+    "canonical_name": "scikit-learn",
+    "domain": "ai_ml",
+    "synonyms": [
+      "sklearn"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "ML_XGB",
+        "weight": 0.65
+      },
+      {
+        "target_id": "SWE_PYTHON",
+        "weight": 0.9
+      }
+    ]
+  },
+  "ML_PANDAS": {
+    "canonical_id": "ML_PANDAS",
+    "canonical_name": "Pandas & NumPy",
+    "domain": "ai_ml",
+    "synonyms": [
+      "pandas",
+      "NumPy"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "SWE_PYTHON",
+        "weight": 0.9
+      },
+      {
+        "target_id": "ML_FE",
+        "weight": 0.55
+      }
+    ]
+  },
+  "ML_AIRFLOW": {
+    "canonical_id": "ML_AIRFLOW",
+    "canonical_name": "Apache Airflow",
+    "domain": "ai_ml",
+    "synonyms": [
+      "Airflow",
+      "workflow orchestration"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "ML_KUBEFLOW",
+        "weight": 0.6
+      },
+      {
+        "target_id": "SWE_PYTHON",
+        "weight": 0.7
+      }
+    ]
+  },
+  "ML_DATAVIZ": {
+    "canonical_id": "ML_DATAVIZ",
+    "canonical_name": "Data Visualization & BI",
+    "domain": "ai_ml",
+    "synonyms": [
+      "data visualization",
+      "data visualisation",
+      "Tableau",
+      "Power BI",
+      "Looker"
+    ],
+    "transferable_to": [
+      {
+        "target_id": "FIN_SQL_FIN",
+        "weight": 0.5
+      },
+      {
+        "target_id": "ML_SQL",
+        "weight": 0.4
       }
     ]
   }

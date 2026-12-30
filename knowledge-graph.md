@@ -1,13 +1,13 @@
 ## Skills Knowledge Graph
 
-A taxonomy of **114 canonical skills** across five domains. Each arrow is a `transferable_to` link: how much experience in one skill carries over to another (weight from 0 to 1).
+A taxonomy of **130 canonical skills** across five domains. Each arrow is a `transferable_to` link: how much experience in one skill carries over to another (weight from 0 to 1).
 
 | Domain | Skills | Transfer links |
 |---|---|---|
-| Software Engineering | 27 | 54 |
-| Healthcare | 22 | 44 |
-| Finance | 22 | 44 |
-| AI / ML | 23 | 46 |
+| Software Engineering | 36 | 81 |
+| Healthcare | 22 | 46 |
+| Finance | 22 | 46 |
+| AI / ML | 30 | 66 |
 | Sales | 20 | 40 |
 
 **How to read the diagrams**
@@ -15,7 +15,7 @@ A taxonomy of **114 canonical skills** across five domains. Each arrow is a `tra
 - Arrow labels are transfer weights.
 - A **thick** line means a weight of 0.80 or higher.
 - A double-headed arrow means both directions have the same weight. Where the two directions differ, they are drawn as two separate arrows.
-- Colored groups are only for readability and are not part of the data. There are no links between domains.
+- Colored groups are only for readability and are not part of the data. Only the general programming and data skills, shown in their own diagram at the end, link between domains.
 
 ---
 
@@ -443,4 +443,98 @@ flowchart LR
   class SLS_VELOCITY,SLS_OUTBOUND,SLS_DEMO g3
   class SLS_DISC_TECH,SLS_POC,SLS_API_DEMO,SLS_SEC_Q g4
   class SLS_PARTNER,SLS_COSELL,SLS_GTM,SLS_REVSHARE g5
+```
+
+---
+
+### General programming and data skills
+
+Common skills that many job posts name directly, such as Python, SQL and Java. These are the only links that cross domains. The weights are initial estimates.
+
+```mermaid
+flowchart LR
+  SWE_K8S["Kubernetes"]
+  SWE_DOCKER["Docker"]
+  SWE_POSTGRES["PostgreSQL"]
+  ML_SQL["SQL"]
+  SWE_GRPC["gRPC"]
+  SWE_REST["REST APIs & Microservices"]
+  SWE_AWS["AWS Cloud"]
+  SWE_AZURE["Microsoft Azure"]
+  SWE_GCLOUD["Google Cloud Platform"]
+  SWE_TS["TypeScript"]
+  SWE_JS["JavaScript"]
+  SWE_GRAPHQL["GraphQL"]
+  SWE_NODE["Node.js"]
+  HC_SQL_HC["Healthcare SQL & Analytics"]
+  HC_BIOSTAT["Biostatistics & Clinical Data"]
+  ML_STATS["Statistics & Statistical Modeling"]
+  FIN_PY_QUANT["Python / R Quantitative Finance"]
+  SWE_PYTHON["Python"]
+  FIN_SQL_FIN["Financial SQL & BI"]
+  ML_PYTORCH["PyTorch"]
+  ML_TF["TensorFlow"]
+  ML_KUBEFLOW["Kubeflow & ML Pipelines"]
+  ML_AIRFLOW["Apache Airflow"]
+  ML_XGB["XGBoost / LightGBM"]
+  ML_SKLEARN["scikit-learn"]
+  ML_ABTEST["A/B Testing & Experimentation"]
+  ML_FE["Feature Engineering & SQL"]
+  ML_PANDAS["Pandas & NumPy"]
+  SWE_JAVA["Java"]
+  SWE_SPRING["Spring Boot"]
+  SWE_DOTNET["C# / .NET"]
+  SWE_CICD["CI/CD Automation"]
+  ML_DATAVIZ["Data Visualization & BI"]
+  SWE_K8S ==>|0.90| SWE_DOCKER
+  SWE_POSTGRES ==>|0.90| ML_SQL
+  SWE_GRPC -->|0.75| SWE_REST
+  SWE_AWS -->|0.65| SWE_AZURE
+  SWE_AWS -->|0.65| SWE_GCLOUD
+  SWE_TS ==>|0.95| SWE_JS
+  SWE_GRAPHQL -->|0.75| SWE_REST
+  SWE_NODE ==>|0.90| SWE_JS
+  HC_SQL_HC ==>|0.85| ML_SQL
+  HC_BIOSTAT ==>|0.85| ML_STATS
+  FIN_PY_QUANT ==>|0.80| SWE_PYTHON
+  FIN_SQL_FIN ==>|0.85| ML_SQL
+  ML_PYTORCH ==>|0.80| ML_TF
+  ML_PYTORCH ==>|0.85| SWE_PYTHON
+  ML_KUBEFLOW -->|0.70| ML_AIRFLOW
+  ML_XGB -->|0.75| ML_SKLEARN
+  ML_ABTEST -->|0.75| ML_STATS
+  ML_FE ==>|0.80| ML_SQL
+  SWE_PYTHON -->|0.55| ML_PANDAS
+  SWE_PYTHON -->|0.45| ML_SKLEARN
+  SWE_PYTHON -->|0.40| ML_PYTORCH
+  SWE_JAVA -->|0.60| SWE_SPRING
+  SWE_JAVA -->|0.55| SWE_DOTNET
+  SWE_SPRING ==>|0.90| SWE_JAVA
+  SWE_SPRING -->|0.75| SWE_REST
+  SWE_JS -->|0.75| SWE_TS
+  SWE_JS -->|0.60| SWE_NODE
+  SWE_DOTNET -->|0.55| SWE_JAVA
+  SWE_DOTNET -->|0.65| SWE_REST
+  SWE_REST -->|0.60| SWE_GRAPHQL
+  SWE_REST -->|0.55| SWE_GRPC
+  SWE_DOCKER -->|0.50| SWE_K8S
+  SWE_DOCKER -->|0.45| SWE_CICD
+  SWE_AZURE -->|0.65| SWE_AWS
+  SWE_AZURE -->|0.65| SWE_GCLOUD
+  SWE_GCLOUD -->|0.65| SWE_AWS
+  SWE_GCLOUD -->|0.65| SWE_AZURE
+  ML_SQL -->|0.50| ML_FE
+  ML_SQL -->|0.60| SWE_POSTGRES
+  ML_STATS -->|0.60| ML_ABTEST
+  ML_STATS -->|0.50| HC_BIOSTAT
+  ML_TF ==>|0.80| ML_PYTORCH
+  ML_TF ==>|0.85| SWE_PYTHON
+  ML_SKLEARN -->|0.65| ML_XGB
+  ML_SKLEARN ==>|0.90| SWE_PYTHON
+  ML_PANDAS ==>|0.90| SWE_PYTHON
+  ML_PANDAS -->|0.55| ML_FE
+  ML_AIRFLOW -->|0.60| ML_KUBEFLOW
+  ML_AIRFLOW -->|0.70| SWE_PYTHON
+  ML_DATAVIZ -->|0.50| FIN_SQL_FIN
+  ML_DATAVIZ -->|0.40| ML_SQL
 ```
