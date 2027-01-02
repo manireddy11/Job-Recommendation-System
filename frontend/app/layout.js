@@ -1,9 +1,9 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Local Recruitment AI — 1.3M-Ready Cold-Start Job Matcher",
+  title: "Job Matcher — Smart Resume-to-Job Recommendations",
   description:
-    "100% Local 3-DB Recruitment Platform: SQLite JSON + FTS5 BM25 + FAISS all-MiniLM-L6-v2 + rustworkx Skill Graph.",
+    "Upload your resume to discover tailored job matches with clear skill alignment and qualification checks.",
 };
 
 export default function RootLayout({ children }) {
