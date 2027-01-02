@@ -53,7 +53,7 @@ Start with **150 bundled jobs** across five domains. Parsing, embedding inferenc
 ## Contents
 
 - **Getting started** · [Quick start](#quick-start) · [Try a match](#try-a-match)
-- **How it works** · [System architecture](#system-architecture) · [Technology stack](#technology-stack) · [Ranking](#how-jobs-are-ranked) · [Scoring](#eligibility-and-final-score)
+- **How it works** · [System architecture](#system-architecture) · [Technology stack](#technology-stack) · [Performance benchmarks](#-performance-benchmarks) · [Ranking](#how-jobs-are-ranked) · [Scoring](#eligibility-and-final-score)
 - **Reference** · [Storage](#storage-and-configuration) · [Environment variables](#environment-variables) · [Datasets](#datasets) · [API](#api-reference)
 - **Development** · [Testing](#testing) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting) · [Repository structure](#repository-structure) · [Contributing](#contributing) · [License and attribution](#license-and-attribution)
 
@@ -158,6 +158,39 @@ flowchart TD
 | Verification | FastAPI `TestClient`, temporary stores and generated document fixtures |
 
 See the [original Obsidian project map](jrs_obsidian_graph_view.png) for a larger overview and the [skill graph diagrams](knowledge-graph.md) for individual transfer links.
+
+## ⚡ Performance Benchmarks
+
+The supplied comparison contrasts NetworkX 3.7's pure-Python graph implementation with rustworkx 0.18.1's Rust petgraph backend on startup, the project ontology, and a scaled graph. Lower values are better. These are operation-level results, not end-to-end recommendation latency.
+
+<p align="center">
+  <img src="./docs/assets/networkx-vs-rustworkx.svg" alt="NetworkX vs rustworkx Performance Benchmarks" width="100%" />
+</p>
+
+**Highlights.** The supplied ontology results report 6.1× faster graph construction and 5.4× faster Dijkstra from `SWE_GO`. On the scaled graph, they report 6.6× faster Dijkstra and 30.6× faster PageRank; import latency is 6.0× faster. These ratios compare the listed values and are rounded to one decimal place.
+
+**Environment and verification.** The supplied environment specifies Python 3.12, NetworkX 3.7 and rustworkx 0.18.1. The ontology is described as 114 nodes and 228 edges; the scaled graph as 10,000 nodes and 50,000 edges. Hardware, OS, benchmark code, repetition counts and other methodology were not supplied. The measurements and graph counts have not been independently reproduced or verified. The import figure is a median; other aggregation methods are unspecified.
+
+Peak **Python-tracked** memory is not total process memory and may exclude native allocations, including those in the Rust backend. It should not be interpreted as an overall memory comparison.
+
+The repository's [`src/taxonomy_graph.py`](./src/taxonomy_graph.py) uses a rustworkx directed graph when available alongside weighted adjacency maps for skill relationships. Faster graph construction or traversal and lower startup overhead could benefit skill expansion in the recommendation pipeline, but real impact depends on the workload and other stages such as retrieval and scoring. No application-wide speedup is established by these figures.
+
+<details>
+  <summary>All supplied benchmark results</summary>
+
+| Metric | NetworkX | rustworkx | Improvement |
+| --- | ---: | ---: | --- |
+| Installed Size | 15.42 MB | 7.01 MB | 2.2× smaller |
+| Import Latency (Median) | 333.4 ms | 55.8 ms | 6.0× faster |
+| Project ontology: Build Directed Graph | 0.581 ms | 0.095 ms | 6.1× faster |
+| Project ontology: Dijkstra from SWE_GO | 0.0289 ms | 0.0054 ms | 5.4× faster |
+| Scaled graph: Build Graph | 626.6 ms | 377.4 ms | 1.7× faster |
+| Scaled graph: Peak Python-Tracked Memory | 16.55 MB | 2.10 MB | 7.9× lower |
+| Scaled graph: Dijkstra Shortest Paths | 78.89 ms | 11.99 ms | 6.6× faster |
+| Scaled graph: PageRank | 547.87 ms | 17.92 ms | 30.6× faster |
+| Scaled graph: Strongly Connected Components | 42.46 ms | 5.36 ms | 7.9× faster |
+
+</details>
 
 ## How jobs are ranked
 
