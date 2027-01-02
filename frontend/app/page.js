@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api";
 
-// Change 1: Locked to backend default weights (no sliders in UI)
 const DEFAULT_WEIGHTS = Object.freeze({
   w_e: 0.1,
   w_s: 0.35,
@@ -54,25 +53,34 @@ Skills: Patient Triage, Clinical Documentation, EHR Systems, HIPAA Compliance.
 Education: B.S. in Health Sciences.`,
 };
 
-function ScoreBar({ label, value, inverse = false }) {
-  const pct = Math.round((value || 0) * 100);
-  let color = "#1d4ed8";
-  if (inverse) {
-    color = pct >= 60 ? "#b91c1c" : pct >= 30 ? "#b45309" : "#15803d";
-  } else {
-    color = pct >= 75 ? "#15803d" : pct >= 45 ? "#1d4ed8" : "#b45309";
+function getMatchTier(item) {
+  const eligible = item.eligible !== undefined ? Boolean(item.eligible) : (item.eligibility_score ?? 1) > 0;
+  const pct = Math.round((item.final_rank_score || 0) * 100);
+  if (!eligible) {
+    return { label: "Missing requirement", badgeClass: "badge-bad", eligible: false };
   }
-  return (
-    <div className="score-cell">
-      <div className="lbl">{label}</div>
-      <div className="num" style={{ color }}>
-        {pct}%
-      </div>
-      <div className="bar-track">
-        <div className="bar-fill" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: color }} />
-      </div>
-    </div>
+  if (pct >= 75) {
+    return { label: `Strong Match · ${pct}%`, badgeClass: "badge-ok", eligible: true };
+  }
+  if (pct >= 55) {
+    return { label: `Good Match · ${pct}%`, badgeClass: "badge-info", eligible: true };
+  }
+  return { label: `Stretch Role · ${pct}%`, badgeClass: "badge-warn", eligible: true };
+}
+
+function buildTransferLine(item) {
+  const transfers = item.transferable_matches || [];
+  if (!transfers.length) return "";
+  const sorted = [...transfers].sort(
+    (a, b) => (b.transfer_weight || b.weight || 0) - (a.transfer_weight || a.weight || 0)
   );
+  const top = sorted[0];
+  const from = top.candidate_skill || top.from_skill || top.source_skill || "related";
+  const to = top.job_skill || top.to_skill || top.target_skill || "this role";
+  if (sorted.length === 1) {
+    return `Your ${from} experience counts toward ${to}`;
+  }
+  return `Your ${from} experience counts toward ${to} (+${sorted.length - 1} more related skill${sorted.length - 1 > 1 ? "s" : ""})`;
 }
 
 function makeProfileDraft(candidate) {
@@ -96,7 +104,7 @@ export default function HomePage() {
   const [error, setError] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
 
-  // Tab 1: Upload / Match state
+  // Upload & match state
   const [selectedFile, setSelectedFile] = useState(null);
   const [rawText, setRawText] = useState("");
   const [topK, setTopK] = useState(12);
@@ -104,20 +112,16 @@ export default function HomePage() {
   const [includeIneligible, setIncludeIneligible] = useState(true);
   const [result, setResult] = useState(null);
 
-  // Editable Profile state
+  // Editable profile state
   const [profileDraft, setProfileDraft] = useState(null);
+  const [skillCatalog, setSkillCatalog] = useState([]);
   const [skillToAdd, setSkillToAdd] = useState("");
   const [certInput, setCertInput] = useState("");
 
-  // Tab 2: Stored Resumes
+  // Stored resumes
   const [resumes, setResumes] = useState([]);
 
-  // Tab 3: Skill Graph
-  const [graphSkills, setGraphSkills] = useState([]);
-  const [selectedSkill, setSelectedSkill] = useState("");
-  const [skillDetail, setSkillDetail] = useState(null);
-
-  // Tab 4: Live Jobs (Adzuna)
+  // Live jobs (Adzuna)
   const [liveWhat, setLiveWhat] = useState("");
   const [liveWhere, setLiveWhere] = useState("");
   const [liveCountry, setLiveCountry] = useState("in");
@@ -125,7 +129,7 @@ export default function HomePage() {
   const [liveCandidateId, setLiveCandidateId] = useState("");
   const [liveResult, setLiveResult] = useState(null);
 
-  // Tab 5: Blood Browser
+  // Blood Browser URLs
   const [browserSources, setBrowserSources] = useState([]);
   const [selectedPresetIds, setSelectedPresetIds] = useState([]);
   const [browserKeyword, setBrowserKeyword] = useState("");
@@ -151,43 +155,21 @@ export default function HomePage() {
     }
   };
 
-  const loadGraphSkills = async () => {
-    try {
-      const res = await fetch(`${API_BASE}/graph/skills`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const list = data.skills || data || [];
-      setGraphSkills(list);
-      if (list.length > 0 && !selectedSkill) {
-        setSelectedSkill(list[0].skill_id || list[0].id || "");
-      }
-    } catch {}
-  };
-
-  const loadBrowserSources = async () => {
-    try {
-      const res = await fetch(`${API_BASE}/jobs/browser/sources`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const list = data.sources || data || [];
-      setBrowserSources(list);
-      setSelectedPresetIds(list.filter((s) => s.default).map((s) => s.id));
-    } catch {}
-  };
-
   useEffect(() => {
     loadResumes();
-    loadGraphSkills();
-    loadBrowserSources();
-  }, []);
-
-  useEffect(() => {
-    if (!selectedSkill) return;
-    fetch(`${API_BASE}/graph/skill/${encodeURIComponent(selectedSkill)}`)
+    fetch(`${API_BASE}/graph/skills`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setSkillDetail(d))
-      .catch(() => setSkillDetail(null));
-  }, [selectedSkill]);
+      .then((d) => setSkillCatalog(d?.skills || d || []))
+      .catch(() => {});
+    fetch(`${API_BASE}/jobs/browser/sources`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const list = d?.sources || d || [];
+        setBrowserSources(list);
+        setSelectedPresetIds(list.filter((s) => s.default).map((s) => s.id));
+      })
+      .catch(() => {});
+  }, []);
 
   const applyResult = (data, msg = "") => {
     setResult(data);
@@ -384,15 +366,12 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Change 2: Top 3-DB stats strip removed */}
-
       <nav className="tabs">
         {[
           ["upload", "1. Resume Upload & Matches"],
           ["resumes", "2. Stored Resumes"],
-          ["graph", "3. Skill Knowledge Graph"],
-          ["live", "4. Live Jobs (Adzuna)"],
-          ["browser", "5. Job Board URLs"],
+          ["live", "3. Live Jobs (Adzuna)"],
+          ["browser", "4. Job Board URLs"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -518,14 +497,11 @@ export default function HomePage() {
                 />
                 <span>Include jobs with missing requirements</span>
               </label>
-
-              {/* Change 1: Weight sliders removed — backend defaults apply automatically */}
             </div>
           </div>
 
           {result && profileDraft && (
             <>
-              {/* Change 2: 3-DB receipt-grid and latency-bar removed */}
               <div className="panel profile-edit">
                 <div className="label-row">
                   <strong>Confirm or Edit Parsed Profile</strong>
@@ -619,4 +595,276 @@ export default function HomePage() {
                   </div>
 
                   <div className="skill-add-row">
-                    <select value={skill
+                    <select value={skillToAdd} onChange={(e) => setSkillToAdd(e.target.value)}>
+                      <option value="">Add a skill...</option>
+                      {skillCatalog.map((s) => (
+                        <option key={s.skill_id || s.id} value={s.skill_id || s.id}>
+                          {s.name || s.skill_id || s.id}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        if (!skillToAdd || profileDraft.canonical_skill_ids.includes(skillToAdd)) return;
+                        setProfileDraft({
+                          ...profileDraft,
+                          canonical_skill_ids: [...profileDraft.canonical_skill_ids, skillToAdd],
+                        });
+                        setSkillToAdd("");
+                      }}
+                    >
+                      Add Skill
+                    </button>
+                    <button type="button" className="btn btn-primary" disabled={loading} onClick={handleProfileSave}>
+                      {loading ? "Updating..." : "Save & Re-Match"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="results-heading">
+                <h2 style={{ margin: 0 }}>Matched Jobs ({matches.length})</h2>
+              </div>
+
+              {matches.map((m, idx) => {
+                const job = m.job || m;
+                const tier = getMatchTier(m);
+                const transferLine = buildTransferLine(m);
+                const failures = m.eligibility_reasons || m.hard_rule_failures || [];
+                const warnings = m.soft_warnings || [];
+
+                return (
+                  <div key={job.job_id || idx} className={`job-card ${tier.eligible ? "eligible" : "ineligible"}`}>
+                    <div className="job-top">
+                      <div>
+                        <h3 style={{ margin: "0 0 4px" }}>{job.title}</h3>
+                        <div style={{ fontSize: "0.86rem", color: "var(--muted)" }}>
+                          <strong>{job.company}</strong> · {job.location || "Remote / Flexible"}
+                        </div>
+                      </div>
+                      <span className={`badge ${tier.badgeClass}`}>{tier.label}</span>
+                    </div>
+
+                    <div className="skill-match-grid" style={{ marginTop: 12 }}>
+                      <div className="skill-match-row">
+                        <span className="skill-label ok">Matched:</span>
+                        {(m.matched_core_skills || []).map((s) => (
+                          <span key={s} className="chip" style={{ background: "var(--ok-bg)", color: "var(--ok)" }}>
+                            ✓ {s}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="skill-match-row">
+                        <span className="skill-label bad">To build:</span>
+                        {(m.missing_core_skills || []).map((s) => (
+                          <span key={s} className="chip">{s}</span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {transferLine && (
+                      <div
+                        style={{
+                          marginTop: 10,
+                          padding: "7px 10px",
+                          borderRadius: 8,
+                          background: "var(--primary-soft)",
+                          color: "var(--primary)",
+                          fontSize: "0.82rem",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {transferLine}
+                      </div>
+                    )}
+
+                    {!tier.eligible && failures.length > 0 && (
+                      <div className="ineligible-note">
+                        <strong>Missing requirement:</strong> {failures.join(" · ")}
+                      </div>
+                    )}
+
+                    {warnings.length > 0 && (
+                      <div className="warning-box">{warnings.join(" · ")}</div>
+                    )}
+
+                    {(m.detailed_explanation || []).length > 0 && (
+                      <ul style={{ margin: "10px 0 0", paddingLeft: 18, fontSize: "0.84rem", color: "var(--muted)" }}>
+                        {m.detailed_explanation.slice(0, 3).map((line, i) => (
+                          <li key={i}>{line}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </>
+          )}
+        </>
+      )}
+
+      {activeTab === "resumes" && (
+        <div className="panel">
+          <h2 style={{ marginTop: 0 }}>Stored Resumes ({resumes.length})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Title</th>
+                <th>Domain</th>
+                <th>Exp (yrs)</th>
+                <th>Work Auth</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {resumes.map((r) => (
+                <tr key={r.candidate_id}>
+                  <td>{r.name}</td>
+                  <td>{r.current_title}</td>
+                  <td>{r.domain}</td>
+                  <td>{r.total_experience_years}</td>
+                  <td>{r.work_authorization}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={loading}
+                      onClick={() => handleRematchCandidate(r.candidate_id)}
+                    >
+                      Re-Match Jobs
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {activeTab === "live" && (
+        <div className="panel">
+          <h2 style={{ marginTop: 0 }}>Live Jobs (Adzuna API)</h2>
+          <div className="edit-grid">
+            <div className="control-item">
+              <label>Keywords</label>
+              <input type="text" value={liveWhat} onChange={(e) => setLiveWhat(e.target.value)} placeholder="e.g. Python Developer" />
+            </div>
+            <div className="control-item">
+              <label>Location (optional)</label>
+              <input type="text" value={liveWhere} onChange={(e) => setLiveWhere(e.target.value)} placeholder="e.g. Bengaluru" />
+            </div>
+            <div className="control-item">
+              <label>Country</label>
+              <select value={liveCountry} onChange={(e) => setLiveCountry(e.target.value)}>
+                {ADZUNA_COUNTRIES.map(([code, name]) => (
+                  <option key={code} value={code}>{name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="control-item">
+              <label>Target Resume</label>
+              <select value={liveCandidateId} onChange={(e) => setLiveCandidateId(e.target.value)}>
+                {resumes.map((r) => (
+                  <option key={r.candidate_id} value={r.candidate_id}>{r.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="btn-row">
+            <button type="button" className="btn btn-primary" disabled={loading || !liveWhat.trim()} onClick={handleLiveSearch}>
+              {loading ? "Fetching..." : "Fetch & Match Live Jobs"}
+            </button>
+          </div>
+
+          {liveResult && (
+            <div style={{ marginTop: 18 }}>
+              {(liveResult.recommendations || liveResult.matches || []).map((m, i) => {
+                const job = m.job || m;
+                return (
+                  <div key={job.job_id || i} className="job-card">
+                    <strong>{job.title}</strong> — {job.company} ({job.location})
+                    {job.redirect_url && (
+                      <div>
+                        <a className="live-job-link" href={job.redirect_url} target="_blank" rel="noreferrer">
+                          Open Posting
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === "browser" && (
+        <div className="panel">
+          <h2 style={{ marginTop: 0 }}>Pull Jobs from Career URLs</h2>
+          <div className="chip-list" style={{ marginBottom: 12 }}>
+            {browserSources.map((src) => (
+              <label key={src.id} className="chip" style={{ cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={selectedPresetIds.includes(src.id)}
+                  onChange={() =>
+                    setSelectedPresetIds((prev) =>
+                      prev.includes(src.id) ? prev.filter((x) => x !== src.id) : [...prev, src.id]
+                    )
+                  }
+                />{" "}
+                {src.name || src.id}
+              </label>
+            ))}
+          </div>
+
+          <div className="edit-grid">
+            <div className="control-item">
+              <label>Keyword Filter (optional)</label>
+              <input type="text" value={browserKeyword} onChange={(e) => setBrowserKeyword(e.target.value)} />
+            </div>
+            <div className="control-item">
+              <label>Target Resume</label>
+              <select value={browserCandidateId} onChange={(e) => setBrowserCandidateId(e.target.value)}>
+                {resumes.map((r) => (
+                  <option key={r.candidate_id} value={r.candidate_id}>{r.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div style={{ marginTop: 12 }}>
+            <textarea
+              style={{ minHeight: 90 }}
+              value={customUrlsText}
+              onChange={(e) => setCustomUrlsText(e.target.value)}
+              placeholder="Optional custom URLs (one per line)"
+            />
+          </div>
+
+          <div className="btn-row">
+            <button type="button" className="btn btn-primary" disabled={loading} onClick={handleBrowserPull}>
+              {loading ? "Pulling..." : "Pull & Match Jobs"}
+            </button>
+          </div>
+
+          {browserResult && (
+            <div style={{ marginTop: 18 }}>
+              {(browserResult.recommendations || browserResult.matches || []).map((m, i) => {
+                const job = m.job || m;
+                return (
+                  <div key={job.job_id || i} className="job-card">
+                    <strong>{job.title}</strong> — {job.company}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
